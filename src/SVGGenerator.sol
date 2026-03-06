@@ -223,7 +223,7 @@ library SVGGenerator {
                 uint2str(amountDeposited / 10 ** 6),
                 "</text>",
                 // Units label
-                '<text x="20" y="168" font-family="monospace" font-size="9" fill="rgba(255,255,255,0.4)">base units (no decimals applied)</text>'
+                '<text x="20" y="168" font-family="monospace" font-size="9" fill="rgba(255,255,255,0.4)">base units</text>'
             )
         );
 
