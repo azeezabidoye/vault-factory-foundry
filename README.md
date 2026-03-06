@@ -19,13 +19,15 @@ This project does exactly that — but on Ethereum, with ERC20 tokens.
 
 **VaultFactory** — The front desk. This is the only contract users interact with
 directly. When you call `deposit(tokenAddress, amount)`:
-  - If no vault exists for that token yet, it deploys one and mints you an NFT
-  - If a vault already exists, it routes your tokens there (no new NFT)
+
+- If no vault exists for that token yet, it deploys one and mints you an NFT
+- If a vault already exists, it routes your tokens there (no new NFT)
 
 **Vault** — The safe deposit box. One Vault per ERC20 token.
-  - Holds the actual tokens in its own wallet address
-  - Tracks how much each user deposited (useful for future withdrawals)
-  - Only the Factory can deposit into it (security measure)
+
+- Holds the actual tokens in its own wallet address
+- Tracks how much each user deposited (useful for future withdrawals)
+- Only the Factory can deposit into it (security measure)
 
 **VaultNFT** — The certificate. A hand-written ERC721 NFT contract with no external
 dependencies. It stores the SVG image entirely on-chain — no IPFS, no server.
@@ -35,10 +37,11 @@ dependencies. It stores the SVG image entirely on-chain — no IPFS, no server.
 ## Tools Used
 
 **Foundry** is a Solidity development toolkit. It gives you:
-  - `forge` — compiles contracts, runs tests
-  - `cast` — command-line tool to read from / write to contracts
-  - `anvil` — a local testnet (like Hardhat's local node)
-  - Cheatcodes like `vm.prank` and `vm.deal` for testing
+
+- `forge` — compiles contracts, runs tests
+- `cast` — command-line tool to read from / write to contracts
+- `anvil` — a local testnet (like Hardhat's local node)
+- Cheatcodes like `vm.prank` and `vm.deal` for testing
 
 **Solidity 0.8.20** is the smart contract language. Version 0.8.x has built-in
 overflow protection so you don't need SafeMath libraries.
@@ -121,12 +124,15 @@ vault-factory/
 ## How CREATE2 Works (Explained Simply)
 
 Normally when you deploy a contract, the address is:
+
 ```
 address = keccak256(deployer_address + nonce)
 ```
+
 The nonce changes every time you deploy, so the address is unpredictable.
 
 CREATE2 replaces the nonce with a "salt" you choose yourself:
+
 ```
 address = keccak256(0xff + deployer_address + salt + keccak256(bytecode))
 ```
@@ -139,6 +145,7 @@ you can calculate the address BEFORE deploying. This means:
 - You can verify determinism in tests by comparing predicted vs actual addresses
 
 In our factory, the salt is simply the token address cast to bytes32:
+
 ```solidity
 bytes32 salt = bytes32(uint256(uint160(tokenAddress)));
 ```
@@ -188,6 +195,7 @@ data:application/json;base64,eyJuYW1lIjoiVmF1bHQ...
 ```
 
 When decoded, this JSON looks like:
+
 ```json
 {
   "name": "Vault: USDC",
@@ -234,8 +242,9 @@ cp .env.example .env
 ```
 
 Get a free RPC URL from:
-  - https://www.alchemy.com (Alchemy — recommended)
-  - https://www.infura.io (Infura)
+
+- https://www.alchemy.com (Alchemy — recommended)
+- https://www.infura.io (Infura)
 
 ### Step 6: Run the tests on a mainnet fork
 
@@ -245,9 +254,10 @@ forge test --fork-url $ETH_RPC_URL --fork-block-number 19000000 -vv
 ```
 
 Flags explained:
-  - `--fork-url` — the RPC endpoint to fork from
-  - `--fork-block-number` — pin to a specific block for reproducible tests
-  - `-vv` — verbose output (shows console.log messages)
+
+- `--fork-url` — the RPC endpoint to fork from
+- `--fork-block-number` — pin to a specific block for reproducible tests
+- `-vv` — verbose output (shows console.log messages)
 
 ### Step 7: Run a specific test
 
@@ -292,6 +302,29 @@ vm.startPrank(USDC_WHALE);           // "become" the whale
 IERC20(USDC).transfer(alice, 10_000 * 1e6); // whale sends to alice
 vm.stopPrank();                       // stop being the whale
 ```
+
+---
+
+## Getting the minted NFT online
+
+1. Run
+
+```bash
+forge test --fork-url $ETH_RPC_URL --fork-block-number 19000000 \
+  --match-test test_nftMintedOnVaultCreation -vvv
+```
+
+2. Copy the result starting from `data:
+
+```bash
+data:application/json;base64,---till end
+```
+
+3. Open browser tab and paste the chunk code and hit the `return` key
+   NB: This will translate the chunk code to a readable JSON code
+
+4. Copy the JSON code and paste in another browser tab, then hit `return` key
+   HINT: This will finaly reveal an online NFT image
 
 ---
 

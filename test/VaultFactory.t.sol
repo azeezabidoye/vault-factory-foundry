@@ -211,6 +211,7 @@ contract VaultFactoryTest is Test {
         }
 
         console.log("NFT minted. tokenURI length:", bytes(uri).length);
+        console.log("NFT minted. tokenURI here:", uri);
     }
 
     // --------------------------------------------------------
